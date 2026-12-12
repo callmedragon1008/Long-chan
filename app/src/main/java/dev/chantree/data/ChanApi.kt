@@ -81,15 +81,25 @@ class ChanApi(
     fun forget(board: String, no: Long) { lastModified.remove("$baseUrl$board/thread/$no.json") }
 
     companion object {
-        const val USER_AGENT = "LongChan/1.0 (Android)"
+        const val REFERER = "https://boards.4chan.org/"
+
+        /**
+         * Sent with every request. The app replaces it at startup with the device's WebView
+         * (browser) user agent, as KurobaEx does: 4chan's Cloudflare front rate-limits
+         * non-browser agents much harder (HTTP 429 on media).
+         */
+        @Volatile var userAgent: String = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36"
+
         /** Shared by the API, Coil images and ExoPlayer, so the per-host limit covers all traffic to 4chan. */
         val defaultClient: OkHttpClient by lazy {
             OkHttpClient.Builder()
-                .dispatcher(Dispatcher().apply { maxRequestsPerHost = 3 })
+                .dispatcher(Dispatcher().apply { maxRequestsPerHost = 4 })
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .addInterceptor { chain ->
-                    chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
+                    val req = chain.request().newBuilder().header("User-Agent", userAgent)
+                    if (chain.request().url.host.endsWith("4cdn.org")) req.header("Referer", REFERER)
+                    chain.proceed(req.build())
                 }
                 .addInterceptor(RetryOn429Interceptor())
                 .build()

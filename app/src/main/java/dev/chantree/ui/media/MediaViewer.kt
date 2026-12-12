@@ -170,7 +170,7 @@ private fun VideoPage(url: String, active: Boolean) {
     var error by remember(url) { mutableStateOf<String?>(null) }
     val player = remember(url) {
         // Same OkHttp stack (and User-Agent) as the API and images.
-        val dataSource = OkHttpDataSource.Factory(ChanApi.defaultClient).setUserAgent(ChanApi.USER_AGENT)
+        val dataSource = OkHttpDataSource.Factory(ChanApi.defaultClient).setUserAgent(ChanApi.userAgent)
         ExoPlayer.Builder(ctx)
             .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource))
             .build().apply {
