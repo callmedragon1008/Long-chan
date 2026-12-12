@@ -6,6 +6,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.ConcurrentHashMap
@@ -81,13 +82,16 @@ class ChanApi(
 
     companion object {
         const val USER_AGENT = "LongChan/1.0 (Android)"
+        /** Shared by the API, Coil images and ExoPlayer, so the per-host limit covers all traffic to 4chan. */
         val defaultClient: OkHttpClient by lazy {
             OkHttpClient.Builder()
+                .dispatcher(Dispatcher().apply { maxRequestsPerHost = 3 })
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .addInterceptor { chain ->
                     chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
                 }
+                .addInterceptor(RetryOn429Interceptor())
                 .build()
         }
     }

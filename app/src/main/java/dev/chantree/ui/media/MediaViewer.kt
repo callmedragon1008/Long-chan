@@ -23,6 +23,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -176,7 +178,9 @@ private fun VideoPage(url: String, active: Boolean) {
                 repeatMode = Player.REPEAT_MODE_ONE
                 addListener(object : Player.Listener {
                     override fun onPlayerError(e: PlaybackException) {
-                        error = "Không phát được video\n${e.errorCodeName}\n${e.cause?.message ?: e.message ?: ""}"
+                        val detail = e.cause?.message ?: e.message ?: ""
+                        error = if (detail.contains("429")) "4chan đang giới hạn tốc độ tải (429).\nĐợi vài giây rồi thử lại."
+                        else "Không phát được video\n${e.errorCodeName}\n$detail"
                     }
                 })
                 prepare()
@@ -202,10 +206,14 @@ private fun VideoPage(url: String, active: Boolean) {
             modifier = Modifier.fillMaxSize(),
         )
         error?.let {
-            Text(
-                it, color = Color.White, textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center).background(Color(0xCC000000)).padding(16.dp),
-            )
+            Column(
+                Modifier.align(Alignment.Center).background(Color(0xCC000000)).padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(it, color = Color.White, textAlign = TextAlign.Center)
+                Button(onClick = { error = null; player.prepare(); player.playWhenReady = true },
+                    modifier = Modifier.padding(top = 12.dp)) { Text("Thử lại") }
+            }
         }
     }
 }
