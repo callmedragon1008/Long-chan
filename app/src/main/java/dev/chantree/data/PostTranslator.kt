@@ -26,7 +26,7 @@ val targetLanguages = listOf(
     TranslateLanguage.RUSSIAN to "Русский",
 )
 
-class TranslationException(message: String) : Exception(message)
+class LanguageNotDetectedException : Exception("language not detected")
 
 /** On-device translation with ML Kit. Source language is detected per post. */
 class PostTranslator {
@@ -40,7 +40,7 @@ class PostTranslator {
         if (sample.isBlank()) return lines
         val detected = identifier.identifyLanguage(sample).await()
         val source = TranslateLanguage.fromLanguageTag(detected)
-            ?: throw TranslationException("Không nhận ra ngôn ngữ của bài này")
+            ?: throw LanguageNotDetectedException()
         if (source == target) return lines
         val translator = lock.withLock {
             translators.getOrPut(source to target) {

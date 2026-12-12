@@ -2,7 +2,7 @@
 
 Ứng dụng Android **chỉ đọc** cho 4chan, hiển thị bình luận dạng **cây** giống Reddit để dễ theo dõi ai đang trả lời ai.
 
-*A read-only Android 4chan reader with Reddit-style threaded (tree) replies, light/dark theme and on-device translation.*
+*A read-only Android 4chan reader with Reddit-style threaded (tree) replies, light/dark theme, on-device translation, and an English / Vietnamese interface.*
 
 > Ứng dụng không chính thức, không liên quan tới 4chan. Dữ liệu lấy từ [API công khai chỉ đọc của 4chan](https://github.com/4chan/4chan-API).
 
@@ -13,8 +13,9 @@
   - Chip `↪ >>123` trên mỗi bài, bấm vào là nhảy tới bài được trả lời và tô sáng.
   - Chạm phần đầu bài để thu gọn/mở nhánh. Có nút chuyển giữa dạng **Cây** và **Phẳng**.
 - **Sáng / Tối / Theo hệ thống.**
+- Giao diện **tiếng Việt và tiếng Anh**: tự theo ngôn ngữ điện thoại, hoặc chọn trong Cài đặt.
 - Danh sách board, ghim board yêu thích ⭐; catalog dạng thẻ, sắp xếp theo bump / số trả lời / mới tạo.
-- **Dịch** từng bài ngay trên máy bằng Google ML Kit (mặc định sang tiếng Việt, đổi được trong Cài đặt). Bản gốc hiển thị mặc định, nút "Dịch" nằm dưới mỗi bài.
+- **Dịch** từng bài ngay trên máy bằng Google ML Kit (mặc định theo ngôn ngữ của máy, đổi được trong Cài đặt). Bản gốc hiển thị mặc định, nút "Dịch" nằm dưới mỗi bài.
 - Xem ảnh (chụm/chạm đúp để phóng to, vuốt qua lại), phát webm/mp4, **tải xuống** vào `Downloads/Long-chan`.
 - Greentext, spoiler (chạm để hiện), link bấm được.
 

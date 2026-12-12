@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Cài đặt</string>
+    <string name="back">Quay lại</string>
+    <string name="favorite">Yêu thích</string>
+    <string name="section_favorites">Yêu thích</string>
+    <string name="section_all_boards">Tất cả board</string>
+    <string name="error_boards">Không tải được danh sách board</string>
+    <string name="error_boards_detail">Không tải được danh sách board\n%1$s</string>
+    <string name="sort">Sắp xếp</string>
+    <string name="sort_bump">Mới bump</string>
+    <string name="sort_replies">Nhiều trả lời</string>
+    <string name="sort_newest">Mới tạo</string>
+    <string name="error_board_not_found">Board /%1$s/ không tồn tại</string>
+    <string name="error_catalog">Không tải được catalog\n%1$s</string>
+    <string name="time_now">vừa xong</string>
+    <string name="time_minutes">%1$d phút</string>
+    <string name="time_hours">%1$d giờ</string>
+    <string name="time_days">%1$d ngày</string>
+    <string name="time_months">%1$d tháng</string>
+    <string name="retry">Thử lại</string>
+    <string name="downloading">Đang tải xuống vào Downloads/Long-chan</string>
+    <string name="download_permission">Cần quyền lưu file để tải xuống</string>
+    <string name="no_media">Không có ảnh</string>
+    <string name="download">Tải xuống</string>
+    <string name="video_rate_limited">4chan đang giới hạn tốc độ tải (429).\nĐợi vài giây rồi thử lại.</string>
+    <string name="video_error">Không phát được video\n%1$s\n%2$s</string>
+    <string name="appearance">Giao diện</string>
+    <string name="theme_system">Theo hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="language">Ngôn ngữ</string>
+    <string name="language_system">Theo hệ thống</string>
+    <string name="translate_to">Dịch bài sang</string>
+    <string name="translate_info">Dịch ngay trên máy (Google ML Kit). Lần đầu dịch từ mỗi ngôn ngữ sẽ tải gói khoảng 30 MB.</string>
+    <string name="also_under">cũng nằm dưới %1$s</string>
+    <string name="translating">Đang dịch… (lần đầu cần tải gói ngôn ngữ)</string>
+    <string name="translate_failed">Không dịch được: %1$s · Thử lại</string>
+    <string name="show_original">Xem bản gốc</string>
+    <string name="translate">Dịch</string>
+    <plurals name="replies_count">
+        <item quantity="other">%d trả lời</item>
+    </plurals>
+    <string name="view_flat">Xem dạng phẳng</string>
+    <string name="view_tree">Xem dạng cây</string>
+    <string name="refresh">Làm mới</string>
+    <string name="thread_gone">Thread không còn tồn tại</string>
+    <string name="thread_gone_notice">Thread đã bị xóa hoặc lưu trữ, đang hiện bản cũ</string>
+    <string name="error_thread">Không tải được thread\n%1$s</string>
+    <string name="refresh_failed">Không làm mới được: %1$s</string>
+    <string name="tr_unknown_language">không nhận ra ngôn ngữ của bài này</string>
+    <string name="unknown_error">lỗi không rõ</string>
+    <string name="spoiler_image">Ảnh spoiler</string>
+</resources>

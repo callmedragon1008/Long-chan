@@ -41,7 +41,11 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.chantree.R
 import dev.chantree.data.Post
+import dev.chantree.ui.common.resolve
 import dev.chantree.data.thumbUrl
 import dev.chantree.text.Line
 import dev.chantree.text.Segment
@@ -119,7 +123,7 @@ fun PostItem(
             if (chipQuotes.isNotEmpty()) QuoteChips(chipQuotes, opNo, exists, chan, onJump)
             if (!isOp && alsoUnder.isNotEmpty()) {
                 Text(
-                    "cũng nằm dưới " + alsoUnder.joinToString(" ") { ">>$it" },
+                    stringResource(R.string.also_under, alsoUnder.joinToString(" ") { ">>$it" }),
                     style = MaterialTheme.typography.labelSmall,
                     color = chan.secondaryText,
                     modifier = Modifier.padding(top = 2.dp),
@@ -153,10 +157,10 @@ private fun TranslateButton(post: Post, tr: TrState?, shown: Boolean, chan: Chan
     val translatable = remember(post.com) { translatableLines(parseComment(post.com)).any { it.translate } }
     if (!translatable) return
     val (label, enabled) = when {
-        tr == TrState.Loading -> "Đang dịch… (lần đầu cần tải gói ngôn ngữ)" to false
-        tr is TrState.Failed -> "Không dịch được: ${tr.message} · Thử lại" to true
-        shown && tr is TrState.Done -> "Xem bản gốc" to true
-        else -> "Dịch" to true
+        tr == TrState.Loading -> stringResource(R.string.translating) to false
+        tr is TrState.Failed -> stringResource(R.string.translate_failed, tr.message.resolve()) to true
+        shown && tr is TrState.Done -> stringResource(R.string.show_original) to true
+        else -> stringResource(R.string.translate) to true
     }
     Text(
         label,
@@ -191,7 +195,7 @@ private fun Header(post: Post, isOp: Boolean, collapsed: Boolean, hidden: Int, c
             modifier = Modifier.weight(1f, fill = false))
         if (collapsed && hidden > 0) {
             Spacer(Modifier.width(6.dp))
-            Text("▸ $hidden trả lời", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+            Text("▸ " + pluralStringResource(R.plurals.replies_count, hidden, hidden), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold)
         }
     }
@@ -232,7 +236,7 @@ private fun Thumbnail(board: String, post: Post, onMedia: (Long) -> Unit) {
     Box(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).clickable { onMedia(post.no) }) {
         if (post.spoiler == 1) {
             Box(Modifier.size(120.dp, 80.dp).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-                Text("Ảnh spoiler", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.spoiler_image), style = MaterialTheme.typography.labelMedium)
             }
         } else {
             AsyncImage(model = url, contentDescription = post.filename, contentScale = ContentScale.Crop,

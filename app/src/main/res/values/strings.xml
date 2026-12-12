@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Long-chan</string>
+    <string name="plain_text" translatable="false">%1$s</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="favorite">Favorite</string>
+    <string name="section_favorites">Favorites</string>
+    <string name="section_all_boards">All boards</string>
+    <string name="error_boards">Couldn\'t load boards</string>
+    <string name="error_boards_detail">Couldn\'t load boards\n%1$s</string>
+    <string name="sort">Sort</string>
+    <string name="sort_bump">Bump order</string>
+    <string name="sort_replies">Most replies</string>
+    <string name="sort_newest">Newest</string>
+    <string name="error_board_not_found">Board /%1$s/ doesn\'t exist</string>
+    <string name="error_catalog">Couldn\'t load catalog\n%1$s</string>
+    <string name="time_now">just now</string>
+    <string name="time_minutes">%1$d min</string>
+    <string name="time_hours">%1$d h</string>
+    <string name="time_days">%1$d d</string>
+    <string name="time_months">%1$d mo</string>
+    <string name="retry">Retry</string>
+    <string name="downloading">Downloading to Downloads/Long-chan</string>
+    <string name="download_permission">Storage permission is needed to download</string>
+    <string name="no_media">No media</string>
+    <string name="download">Download</string>
+    <string name="video_rate_limited">4chan is rate-limiting downloads (429).\nWait a few seconds and retry.</string>
+    <string name="video_error">Couldn\'t play video\n%1$s\n%2$s</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language">Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="translate_to">Translate posts to</string>
+    <string name="translate_info">Translation runs on the device (Google ML Kit). The first translation from each language downloads a ~30 MB pack.</string>
+    <string name="also_under">also under %1$s</string>
+    <string name="translating">Translating… (first time downloads a language pack)</string>
+    <string name="translate_failed">Couldn\'t translate: %1$s · Retry</string>
+    <string name="show_original">Show original</string>
+    <string name="translate">Translate</string>
+    <plurals name="replies_count">
+        <item quantity="one">%d reply</item>
+        <item quantity="other">%d replies</item>
+    </plurals>
+    <string name="view_flat">Flat view</string>
+    <string name="view_tree">Tree view</string>
+    <string name="refresh">Refresh</string>
+    <string name="thread_gone">This thread no longer exists</string>
+    <string name="thread_gone_notice">Thread was deleted or archived; showing the last copy</string>
+    <string name="error_thread">Couldn\'t load thread\n%1$s</string>
+    <string name="refresh_failed">Couldn\'t refresh: %1$s</string>
+    <string name="tr_unknown_language">couldn\'t detect the post\'s language</string>
+    <string name="unknown_error">unknown error</string>
+    <string name="spoiler_image">Spoiler image</string>
+</resources>

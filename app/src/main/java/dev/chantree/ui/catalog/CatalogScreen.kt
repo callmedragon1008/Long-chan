@@ -59,6 +59,11 @@ import dev.chantree.data.ApiResult
 import dev.chantree.data.ChanApi
 import dev.chantree.data.Post
 import dev.chantree.data.thumbUrl
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import dev.chantree.R
+import dev.chantree.ui.common.UiText
+import dev.chantree.ui.common.resolve
 import dev.chantree.ui.common.ErrorBox
 import dev.chantree.ui.common.Load
 import dev.chantree.ui.common.LoadingBox
@@ -69,7 +74,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-enum class CatalogSort(val label: String) { BUMP("Mới bump"), REPLIES("Nhiều trả lời"), NEWEST("Mới tạo") }
+enum class CatalogSort(@StringRes val label: Int) { BUMP(R.string.sort_bump), REPLIES(R.string.sort_replies), NEWEST(R.string.sort_newest) }
 
 class CatalogViewModel(private val api: ChanApi, private val board: String) : ViewModel() {
     private val _state = MutableStateFlow<Load<List<Post>>>(Load.Loading)
@@ -85,8 +90,8 @@ class CatalogViewModel(private val api: ChanApi, private val board: String) : Vi
         viewModelScope.launch {
             when (val r = api.catalog(board)) {
                 is ApiResult.Ok -> _state.value = Load.Ready(r.value)
-                is ApiResult.NotFound -> _state.value = Load.Error("Board /$board/ không tồn tại")
-                is ApiResult.Failure -> if (_state.value !is Load.Ready) _state.value = Load.Error("Không tải được catalog\n${r.message}")
+                is ApiResult.NotFound -> _state.value = Load.Error(UiText(R.string.error_board_not_found, listOf(board)))
+                is ApiResult.Failure -> if (_state.value !is Load.Ready) _state.value = Load.Error(UiText(R.string.error_catalog, listOf(r.message)))
                 ApiResult.NotModified -> Unit
             }
             _refreshing.value = false
@@ -117,14 +122,14 @@ fun CatalogScreen(board: String, onBack: () -> Unit, onOpenThread: (Long) -> Uni
         topBar = {
             TopAppBar(
                 title = { Text("/$board/", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
                     Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sắp xếp") }
+                        IconButton(onClick = { menu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, stringResource(R.string.sort)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             CatalogSort.entries.forEach { s ->
                                 DropdownMenuItem(
-                                    text = { Text(s.label, fontWeight = if (s == sort) FontWeight.Bold else null) },
+                                    text = { Text(stringResource(s.label), fontWeight = if (s == sort) FontWeight.Bold else null) },
                                     onClick = { vm.sort.value = s; menu = false },
                                 )
                             }
@@ -138,7 +143,7 @@ fun CatalogScreen(board: String, onBack: () -> Unit, onOpenThread: (Long) -> Uni
         Box(Modifier.padding(padding)) {
             when (val s = state) {
                 Load.Loading -> LoadingBox()
-                is Load.Error -> ErrorBox(s.message) { vm.load(initial = true) }
+                is Load.Error -> ErrorBox(s.message.resolve()) { vm.load(initial = true) }
                 is Load.Ready -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.load() }) {
                     val threads = remember(s.data, sort) { sortThreads(s.data, sort) }
                     LazyColumn(

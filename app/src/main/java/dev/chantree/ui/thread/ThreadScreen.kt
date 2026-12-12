@@ -39,7 +39,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.chantree.R
 import dev.chantree.app
+import dev.chantree.ui.common.resolve
 import dev.chantree.ui.common.ErrorBox
 import dev.chantree.ui.common.LoadingBox
 import dev.chantree.ui.theme.LocalChanColors
@@ -98,17 +102,17 @@ fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia:
                     Column {
                         Text("/$board/", fontWeight = FontWeight.Bold)
                         val replyCount = data?.posts?.size?.minus(1) ?: 0
-                        Text("No.$threadNo · $replyCount trả lời", style = MaterialTheme.typography.labelMedium,
+                        Text("No.$threadNo · " + pluralStringResource(R.plurals.replies_count, replyCount, replyCount), style = MaterialTheme.typography.labelMedium,
                             color = LocalChanColors.current.secondaryText)
                     }
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
                     IconButton(onClick = vm::toggleMode) {
-                        if (mode == ViewMode.TREE) Icon(Icons.AutoMirrored.Filled.ViewList, "Xem dạng phẳng")
-                        else Icon(Icons.Default.AccountTree, "Xem dạng cây")
+                        if (mode == ViewMode.TREE) Icon(Icons.AutoMirrored.Filled.ViewList, stringResource(R.string.view_flat))
+                        else Icon(Icons.Default.AccountTree, stringResource(R.string.view_tree))
                     }
-                    IconButton(onClick = vm::load) { Icon(Icons.Default.Refresh, "Làm mới") }
+                    IconButton(onClick = vm::load) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )
@@ -117,7 +121,7 @@ fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia:
         Box(Modifier.padding(padding)) {
             val d = data
             when {
-                d == null && error != null -> ErrorBox(error!!, vm::load)
+                d == null && error != null -> ErrorBox(error!!.resolve(), vm::load)
                 d == null -> LoadingBox()
                 else -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = vm::load) {
                     val op = d.graph.op
@@ -130,7 +134,7 @@ fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia:
                         item(key = OP_KEY) {
                             Column {
                                 notice?.let {
-                                    Text(it, style = MaterialTheme.typography.labelMedium,
+                                    Text(it.resolve(), style = MaterialTheme.typography.labelMedium,
                                         modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(12.dp))
                                 }
                                 PostItem(

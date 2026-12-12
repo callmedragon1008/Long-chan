@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dev.chantree.data.ApiResult
 import dev.chantree.data.ChanApi
 import dev.chantree.data.Post
+import dev.chantree.R
+import dev.chantree.data.LanguageNotDetectedException
 import dev.chantree.data.PostTranslator
+import dev.chantree.ui.common.UiText
 import dev.chantree.text.Line
 import dev.chantree.text.parseComment
 import dev.chantree.text.translatableLines
@@ -28,7 +31,7 @@ enum class ViewMode { TREE, FLAT }
 sealed interface TrState {
     data object Loading : TrState
     data class Done(val lines: List<Line>, val target: String) : TrState
-    data class Failed(val message: String) : TrState
+    data class Failed(val message: UiText) : TrState
 }
 
 data class ThreadData(val posts: List<Post>, val graph: ReplyGraph)
@@ -45,9 +48,9 @@ class ThreadViewModel(
 ) : ViewModel() {
     private val _data = MutableStateFlow<ThreadData?>(null)
     val data = _data.asStateFlow()
-    private val _error = MutableStateFlow<String?>(null)
+    private val _error = MutableStateFlow<UiText?>(null)
     val error = _error.asStateFlow()
-    private val _notice = MutableStateFlow<String?>(null)
+    private val _notice = MutableStateFlow<UiText?>(null)
     val notice = _notice.asStateFlow()
     private val _refreshing = MutableStateFlow(false)
     val refreshing = _refreshing.asStateFlow()
@@ -87,11 +90,11 @@ class ThreadViewModel(
                 }
                 ApiResult.NotModified -> Unit
                 ApiResult.NotFound ->
-                    if (_data.value == null) _error.value = "Thread không còn tồn tại"
-                    else _notice.value = "Thread đã bị xóa hoặc lưu trữ, đang hiện bản cũ"
+                    if (_data.value == null) _error.value = UiText(R.string.thread_gone)
+                    else _notice.value = UiText(R.string.thread_gone_notice)
                 is ApiResult.Failure ->
-                    if (_data.value == null) _error.value = "Không tải được thread\n${r.message}"
-                    else _notice.value = "Không làm mới được: ${r.message}"
+                    if (_data.value == null) _error.value = UiText(R.string.error_thread, listOf(r.message))
+                    else _notice.value = UiText(R.string.refresh_failed, listOf(r.message))
             }
             _refreshing.value = false
         }
@@ -118,7 +121,7 @@ class ThreadViewModel(
     private val _shownTranslated = MutableStateFlow<Set<Long>>(emptySet())
     val shownTranslated = _shownTranslated.asStateFlow()
 
-    /** "Dịch" / "Xem bản gốc" for one post. */
+    /** Translate / show original for one post. */
     fun toggleTranslation(post: Post) {
         val no = post.no
         if (no in _shownTranslated.value) { _shownTranslated.value -= no; return }
@@ -137,7 +140,10 @@ class ThreadViewModel(
                 _shownTranslated.value += no
                 TrState.Done(lines, target)
             } catch (e: Exception) {
-                TrState.Failed(e.message ?: "lỗi không rõ")
+                TrState.Failed(
+                    if (e is LanguageNotDetectedException) UiText(R.string.tr_unknown_language)
+                    else e.message?.let { UiText(R.string.plain_text, listOf(it)) } ?: UiText(R.string.unknown_error)
+                )
             })
         }
     }

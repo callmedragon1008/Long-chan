@@ -42,6 +42,10 @@ import dev.chantree.data.ApiResult
 import dev.chantree.data.Board
 import dev.chantree.data.ChanApi
 import dev.chantree.data.Settings
+import androidx.compose.ui.res.stringResource
+import dev.chantree.R
+import dev.chantree.ui.common.UiText
+import dev.chantree.ui.common.resolve
 import dev.chantree.ui.common.ErrorBox
 import dev.chantree.ui.common.Load
 import dev.chantree.ui.common.LoadingBox
@@ -66,8 +70,8 @@ class BoardsViewModel(private val api: ChanApi, private val settings: Settings) 
         viewModelScope.launch {
             _boards.value = when (val r = api.boards()) {
                 is ApiResult.Ok -> Load.Ready(r.value)
-                is ApiResult.Failure -> Load.Error("Không tải được danh sách board\n${r.message}")
-                else -> Load.Error("Không tải được danh sách board")
+                is ApiResult.Failure -> Load.Error(UiText(R.string.error_boards_detail, listOf(r.message)))
+                else -> Load.Error(UiText(R.string.error_boards))
             }
         }
     }
@@ -91,7 +95,7 @@ fun BoardsScreen(onOpenBoard: (String) -> Unit, onOpenSettings: () -> Unit) {
             TopAppBar(
                 title = { Text("Long-chan", fontWeight = FontWeight.Bold, color = Orange) },
                 actions = {
-                    IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Cài đặt") }
+                    IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )
@@ -99,7 +103,7 @@ fun BoardsScreen(onOpenBoard: (String) -> Unit, onOpenSettings: () -> Unit) {
     ) { padding ->
         when (val s = state) {
             Load.Loading -> LoadingBox()
-            is Load.Error -> ErrorBox(s.message, vm::load)
+            is Load.Error -> ErrorBox(s.message.resolve(), vm::load)
             is Load.Ready -> {
                 val favs = s.data.filter { it.board in favorites }
                 LazyColumn(
@@ -108,11 +112,11 @@ fun BoardsScreen(onOpenBoard: (String) -> Unit, onOpenSettings: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (favs.isNotEmpty()) {
-                        item { SectionTitle("Yêu thích") }
+                        item { SectionTitle(stringResource(R.string.section_favorites)) }
                         items(favs, key = { "fav-" + it.board }) { b ->
                             BoardRow(b, true, { onOpenBoard(b.board) }, { vm.toggleFavorite(b.board) })
                         }
-                        item { SectionTitle("Tất cả board") }
+                        item { SectionTitle(stringResource(R.string.section_all_boards)) }
                     }
                     items(s.data, key = { it.board }) { b ->
                         BoardRow(b, b.board in favorites, { onOpenBoard(b.board) }, { vm.toggleFavorite(b.board) })
@@ -149,7 +153,7 @@ private fun BoardRow(board: Board, favorite: Boolean, onClick: () -> Unit, onSta
             IconButton(onClick = onStar) {
                 Icon(
                     if (favorite) Icons.Default.Star else Icons.Default.StarBorder,
-                    contentDescription = "Yêu thích",
+                    contentDescription = stringResource(R.string.favorite),
                     tint = if (favorite) Orange else LocalChanColors.current.secondaryText,
                 )
             }

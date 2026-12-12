@@ -62,7 +62,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import coil3.compose.SubcomposeAsyncImage
+import androidx.compose.ui.res.stringResource
+import dev.chantree.R
 import dev.chantree.app
+import dev.chantree.ui.common.UiText
+import dev.chantree.ui.common.resolve
 import dev.chantree.data.ChanApi
 import dev.chantree.data.Post
 import dev.chantree.data.mediaUrl
@@ -74,22 +78,24 @@ fun MediaViewer(board: String, thread: Long, startPost: Long, onBack: () -> Unit
     val start = media.indexOfFirst { it.no == startPost }.coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { media.size }
 
+    val downloadingMsg = stringResource(R.string.downloading)
+    val permissionMsg = stringResource(R.string.download_permission)
     var pendingDownload by remember { mutableStateOf<Post?>(null) }
     fun download(post: Post) {
         val url = mediaUrl(board, post) ?: return
         enqueueDownload(ctx, url, downloadFileName(post))
-        Toast.makeText(ctx, "Đang tải xuống vào Downloads/Long-chan", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, downloadingMsg, Toast.LENGTH_SHORT).show()
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val p = pendingDownload
         pendingDownload = null
         if (granted && p != null) download(p)
-        else if (!granted) Toast.makeText(ctx, "Cần quyền lưu file để tải xuống", Toast.LENGTH_SHORT).show()
+        else if (!granted) Toast.makeText(ctx, permissionMsg, Toast.LENGTH_SHORT).show()
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (media.isEmpty()) {
-            Text("Không có ảnh", color = Color.White, modifier = Modifier.align(Alignment.Center))
+            Text(stringResource(R.string.no_media), color = Color.White, modifier = Modifier.align(Alignment.Center))
         } else {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { page ->
                 val post = media[page]
@@ -105,7 +111,7 @@ fun MediaViewer(board: String, thread: Long, startPost: Long, onBack: () -> Unit
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại", tint = Color.White) }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White) }
             Text(
                 if (media.isEmpty()) "" else "${pager.currentPage + 1}/${media.size}",
                 color = Color.White,
@@ -118,7 +124,7 @@ fun MediaViewer(board: String, thread: Long, startPost: Long, onBack: () -> Unit
                         pendingDownload = post
                         permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                     } else download(post)
-                }) { Icon(Icons.Default.Download, "Tải xuống", tint = Color.White) }
+                }) { Icon(Icons.Default.Download, stringResource(R.string.download), tint = Color.White) }
             }
         }
     }
@@ -167,7 +173,7 @@ private fun ZoomableImage(url: String, post: Post) {
 @Composable
 private fun VideoPage(url: String, active: Boolean) {
     val ctx = LocalContext.current
-    var error by remember(url) { mutableStateOf<String?>(null) }
+    var error by remember(url) { mutableStateOf<UiText?>(null) }
     val player = remember(url) {
         // Same OkHttp stack (and User-Agent) as the API and images.
         val dataSource = OkHttpDataSource.Factory(ChanApi.defaultClient).setUserAgent(ChanApi.userAgent)
@@ -179,8 +185,8 @@ private fun VideoPage(url: String, active: Boolean) {
                 addListener(object : Player.Listener {
                     override fun onPlayerError(e: PlaybackException) {
                         val detail = e.cause?.message ?: e.message ?: ""
-                        error = if (detail.contains("429")) "4chan đang giới hạn tốc độ tải (429).\nĐợi vài giây rồi thử lại."
-                        else "Không phát được video\n${e.errorCodeName}\n$detail"
+                        error = if (detail.contains("429")) UiText(R.string.video_rate_limited)
+                        else UiText(R.string.video_error, listOf(e.errorCodeName, detail))
                     }
                 })
                 prepare()
@@ -210,9 +216,9 @@ private fun VideoPage(url: String, active: Boolean) {
                 Modifier.align(Alignment.Center).background(Color(0xCC000000)).padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(it, color = Color.White, textAlign = TextAlign.Center)
+                Text(it.resolve(), color = Color.White, textAlign = TextAlign.Center)
                 Button(onClick = { error = null; player.prepare(); player.playWhenReady = true },
-                    modifier = Modifier.padding(top = 12.dp)) { Text("Thử lại") }
+                    modifier = Modifier.padding(top = 12.dp)) { Text(stringResource(R.string.retry)) }
             }
         }
     }

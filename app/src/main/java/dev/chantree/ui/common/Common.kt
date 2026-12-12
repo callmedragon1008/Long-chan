@@ -15,25 +15,38 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import dev.chantree.R
 import dev.chantree.text.Segment
 import dev.chantree.text.parseComment
+
+/**
+ * Text produced outside Compose (ViewModels) as a resource id plus arguments, so it is
+ * resolved in the current app language at display time, even after a language switch.
+ */
+data class UiText(@StringRes val id: Int, val args: List<Any> = emptyList())
+
+@Composable
+fun UiText.resolve(): String = stringResource(id, *args.toTypedArray())
 
 /** UI load state shared by all screens. */
 sealed interface Load<out T> {
     data object Loading : Load<Nothing>
     data class Ready<T>(val data: T) : Load<T>
-    data class Error(val message: String) : Load<Nothing>
+    data class Error(val message: UiText) : Load<Nothing>
 }
 
-/** "5 phút", "2 giờ", "3 ngày" from a unix time in seconds. */
+/** "5 min", "2 h", "3 d" (localized) from a unix time in seconds. */
+@Composable
 fun relativeTime(epochSeconds: Long, nowMs: Long = System.currentTimeMillis()): String {
     val s = (nowMs / 1000 - epochSeconds).coerceAtLeast(0)
     return when {
-        s < 60 -> "vừa xong"
-        s < 3600 -> "${s / 60} phút"
-        s < 86_400 -> "${s / 3600} giờ"
-        s < 30 * 86_400 -> "${s / 86_400} ngày"
-        else -> "${s / (30 * 86_400)} tháng"
+        s < 60 -> stringResource(R.string.time_now)
+        s < 3600 -> stringResource(R.string.time_minutes, (s / 60).toInt())
+        s < 86_400 -> stringResource(R.string.time_hours, (s / 3600).toInt())
+        s < 30 * 86_400 -> stringResource(R.string.time_days, (s / 86_400).toInt())
+        else -> stringResource(R.string.time_months, (s / (30 * 86_400)).toInt())
     }
 }
 
@@ -60,6 +73,6 @@ fun ErrorBox(message: String, onRetry: () -> Unit) {
     ) {
         Text(message, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        Button(onClick = onRetry) { Text("Thử lại") }
+        Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
     }
 }

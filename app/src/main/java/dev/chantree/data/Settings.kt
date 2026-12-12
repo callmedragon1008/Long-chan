@@ -1,6 +1,8 @@
 package dev.chantree.data
 
 import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
+import java.util.Locale
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -26,8 +28,13 @@ class Settings(private val context: Context) {
 
     private val targetKey = stringPreferencesKey("translate_target")
 
-    /** ML Kit language code to translate posts into; Vietnamese by default. */
-    val targetLanguage: Flow<String> = context.dataStore.data.map { it[targetKey] ?: "vi" }
+    /** ML Kit language code to translate posts into; defaults to the app/phone language, else English. */
+    val targetLanguage: Flow<String> = context.dataStore.data.map { it[targetKey] ?: defaultTargetLanguage() }
+
+    private fun defaultTargetLanguage(): String {
+        val lang = (AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()).language
+        return if (targetLanguages.any { it.first == lang }) lang else "en"
+    }
 
     suspend fun setTargetLanguage(code: String) {
         context.dataStore.edit { it[targetKey] = code }
