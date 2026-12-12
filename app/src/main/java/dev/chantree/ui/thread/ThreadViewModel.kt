@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 enum class ViewMode { TREE, FLAT }
 
@@ -78,7 +80,8 @@ class ThreadViewModel(
                 is ApiResult.Ok -> {
                     if (r.value.isNotEmpty()) {
                         cache[board to threadNo] = r.value
-                        _data.value = ThreadData(r.value, ReplyGraph(r.value))
+                        val graph = withContext(Dispatchers.Default) { ReplyGraph(r.value) }
+                        _data.value = ThreadData(r.value, graph)
                         _notice.value = null
                     }
                 }
@@ -119,12 +122,16 @@ class ThreadViewModel(
     fun toggleTranslation(post: Post) {
         val no = post.no
         if (no in _shownTranslated.value) { _shownTranslated.value -= no; return }
+        val previous = _translations.value[no]
+        if (previous == TrState.Loading) return
+        _translations.value += (no to TrState.Loading)
         viewModelScope.launch {
             val target = targetLang()
-            val cur = _translations.value[no]
-            if (cur == TrState.Loading) return@launch
-            if (cur is TrState.Done && cur.target == target) { _shownTranslated.value += no; return@launch }
-            _translations.value += (no to TrState.Loading)
+            if (previous is TrState.Done && previous.target == target) {
+                _translations.value += (no to previous)
+                _shownTranslated.value += no
+                return@launch
+            }
             _translations.value += (no to try {
                 val lines = translator.translate(translatableLines(parseComment(post.com)), target)
                 _shownTranslated.value += no

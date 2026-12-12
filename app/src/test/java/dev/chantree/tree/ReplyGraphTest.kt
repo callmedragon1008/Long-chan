@@ -72,6 +72,12 @@ class ReplyGraphTest {
         assertTrue(flattenRows(bigger, mapOf("2/3" to true)).none { it.key.startsWith("2/3/") })
     }
 
+    @Test fun childrenOfExpandedCopyAreNotHome() {
+        val row = flattenRows(graph, mapOf("2/3/4" to false)).single { it.key == "2/3/4/7" }
+        assertEquals(false, row.isHome)
+        assertEquals(listOf(4L), row.alsoUnder)
+    }
+
     @Test fun quotesKeptOnRow() =
         assertEquals(listOf(1L, 3L), flattenRows(graph, emptyMap()).single { it.post.no == 5L }.quotes)
 

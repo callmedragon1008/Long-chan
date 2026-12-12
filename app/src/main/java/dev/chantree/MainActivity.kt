@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import dev.chantree.data.ThemeMode
 import dev.chantree.ui.AppNav
 import dev.chantree.ui.theme.LongChanTheme
 
@@ -20,8 +19,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val mode by app.settings.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
-            LongChanTheme(mode) {
+            // null until the saved theme is read, so a fixed light/dark choice never flashes the system theme.
+            val mode by app.settings.themeMode.collectAsState(initial = null)
+            val current = mode ?: return@setContent
+            LongChanTheme(current) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { AppNav() }
             }
         }

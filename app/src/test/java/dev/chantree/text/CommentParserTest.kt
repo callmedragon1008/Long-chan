@@ -50,6 +50,11 @@ class CommentParserTest {
         parseComment("a<br>b")
     )
 
+    @Test fun invalidCodePointKeptAsText() = assertEquals(
+        listOf(Segment.Text("&#99999999;", false, false)),
+        parseComment("&#99999999;"),
+    )
+
     @Test fun numericEntity() = assertEquals(
         listOf(Segment.Text("A\"<", false, false)),
         parseComment("&#65;&quot;&lt;")

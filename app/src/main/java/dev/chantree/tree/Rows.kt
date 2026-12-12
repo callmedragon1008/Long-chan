@@ -31,7 +31,8 @@ fun flattenRows(graph: ReplyGraph, overrides: Map<String, Boolean>): List<Row> {
         val post = graph.post(f.no) ?: continue
         val key = if (f.parentKey == null) "${f.no}" else "${f.parentKey}/${f.no}"
         val home = graph.homeParent(f.no)
-        val isHome = f.parentNo == home
+        // Home only if the parent row is itself the parent's home occurrence.
+        val isHome = f.parentNo == home && (home == null || f.parentKey == graph.homeKey(home))
         val children = graph.children(f.no)
         val collapsed = children.isNotEmpty() && (overrides[key] ?: !isHome)
         val alsoUnder = if (isHome) graph.parents(f.no).filter { it != f.parentNo } else listOfNotNull(home)

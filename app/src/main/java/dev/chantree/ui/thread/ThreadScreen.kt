@@ -43,17 +43,20 @@ import dev.chantree.app
 import dev.chantree.ui.common.ErrorBox
 import dev.chantree.ui.common.LoadingBox
 import dev.chantree.ui.theme.LocalChanColors
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia: (Long) -> Unit) {
-    val ctx = LocalContext.current
+    val app = LocalContext.current.app
     val vm: ThreadViewModel = viewModel(key = "thread-$board-$threadNo", factory = viewModelFactory {
         initializer {
-            ThreadViewModel(ctx.app.api, board, threadNo, ctx.app.threadCache, ctx.app.translator) {
-                ctx.app.settings.targetLanguage.first()
+            ThreadViewModel(app.api, board, threadNo, app.threadCache, app.translator) {
+                app.settings.targetLanguage.first()
             }
         }
     })
@@ -69,14 +72,22 @@ fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia:
     val listState = rememberLazyListState()
     var highlighted by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(jumpTarget, rows) {
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(jumpTarget) {
         val target = jumpTarget ?: return@LaunchedEffect
-        val index = if (target == OP_KEY) 0 else rows.indexOfFirst { it.key == target }.let { if (it < 0) return@LaunchedEffect else it + 1 }
         vm.jumpHandled()
-        listState.animateScrollToItem(index)
-        highlighted = target
-        delay(1500)
-        if (highlighted == target) highlighted = null
+        // Run outside this effect so clearing jumpTarget cannot cancel the scroll.
+        scope.launch {
+            val index = if (target == OP_KEY) 0 else {
+                val current = withTimeoutOrNull(2000) { vm.rows.first { rs -> rs.any { it.key == target } } }
+                    ?: return@launch
+                current.indexOfFirst { it.key == target } + 1
+            }
+            highlighted = target
+            listState.animateScrollToItem(index)
+            delay(1500)
+            if (highlighted == target) highlighted = null
+        }
     }
 
     Scaffold(
@@ -86,7 +97,8 @@ fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia:
                 title = {
                     Column {
                         Text("/$board/", fontWeight = FontWeight.Bold)
-                        Text("No.$threadNo · ${rows.size} trả lời", style = MaterialTheme.typography.labelMedium,
+                        val replyCount = data?.posts?.size?.minus(1) ?: 0
+                        Text("No.$threadNo · $replyCount trả lời", style = MaterialTheme.typography.labelMedium,
                             color = LocalChanColors.current.secondaryText)
                     }
                 },

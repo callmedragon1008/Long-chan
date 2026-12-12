@@ -21,14 +21,14 @@ fun translatableLines(segs: List<Segment>): List<Line> {
         if (quoteOnly) return@mapNotNull null
         val text = line.joinToString("") {
             when (it) {
-                is Segment.Text -> it.text
+                is Segment.Text -> if (it.spoiler) "[spoiler]" else it.text
                 is Segment.Quote -> ">>${it.no}"
                 is Segment.CrossLink -> it.text
                 is Segment.Url -> it.url
                 Segment.LineBreak -> ""
             }
         }.trim()
-        val words = line.filterIsInstance<Segment.Text>().joinToString("") { it.text }
+        val words = line.filterIsInstance<Segment.Text>().filter { !it.spoiler }.joinToString("") { it.text }
         Line(
             text = text,
             greentext = line.any { it is Segment.Text && it.greentext },

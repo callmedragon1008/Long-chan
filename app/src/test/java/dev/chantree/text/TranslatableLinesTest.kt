@@ -24,5 +24,10 @@ class TranslatableLinesTest {
         translatableLines(parseComment("a<br><br>b")),
     )
 
+    @Test fun spoilerTextIsHidden() = assertEquals(
+        listOf(Line("the killer is [spoiler]", false, true)),
+        translatableLines(parseComment("the killer is <s>bob</s>")),
+    )
+
     @Test fun emptyComment() = assertEquals(emptyList<Line>(), translatableLines(parseComment(null)))
 }

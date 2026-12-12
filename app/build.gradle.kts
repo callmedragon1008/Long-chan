@@ -22,6 +22,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        // ML Kit ships native code per CPU type; arm64 covers modern phones and keeps the APK small.
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     signingConfigs {

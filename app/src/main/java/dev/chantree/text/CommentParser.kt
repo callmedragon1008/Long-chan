@@ -104,10 +104,12 @@ private fun decodeEntity(e: String): String? = when {
     e == "quot" -> "\""
     e == "apos" -> "'"
     e == "nbsp" -> " "
-    e.startsWith("#x") || e.startsWith("#X") -> e.substring(2).toIntOrNull(16)?.let { String(Character.toChars(it)) }
-    e.startsWith("#") -> e.substring(1).toIntOrNull()?.let { String(Character.toChars(it)) }
+    e.startsWith("#x") || e.startsWith("#X") -> e.substring(2).toIntOrNull(16)?.let(::codePoint)
+    e.startsWith("#") -> e.substring(1).toIntOrNull()?.let(::codePoint)
     else -> null
 }
+
+private fun codePoint(cp: Int): String? = if (Character.isValidCodePoint(cp)) String(Character.toChars(cp)) else null
 
 private fun mergeTexts(segs: List<Segment>): List<Segment> {
     val out = mutableListOf<Segment>()
