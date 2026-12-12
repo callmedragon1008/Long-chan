@@ -1,6 +1,5 @@
-# Chan Tree (4chan reader) Implementation Plan
+# Long-chan (4chan reader) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A read-only Android app that browses 4chan boards → catalog → thread and shows a thread as a collapsible, Reddit-style reply tree, with light/dark theme.
 
@@ -8,7 +7,7 @@
 
 **Tech Stack:** Kotlin, Jetpack Compose (Material 3), Navigation Compose, OkHttp + MockWebServer, kotlinx.serialization, Coil 3 (images), Media3 ExoPlayer (webm/mp4), DataStore Preferences, JUnit 4.
 
-**Spec:** `docs/superpowers/specs/2026-12-12-4chan-reader-design.md`
+**Spec:** `docs/design/design.md`
 
 ## Global Constraints
 
