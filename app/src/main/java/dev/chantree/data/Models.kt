@@ -21,6 +21,7 @@ data class Post(
     val tim: Long? = null,
     val ext: String? = null,
     val filename: String? = null,
+    val fsize: Long? = null,
     val w: Int? = null,
     val h: Int? = null,
     @SerialName("tn_w") val tnW: Int? = null,

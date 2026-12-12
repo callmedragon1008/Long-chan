@@ -40,6 +40,16 @@ class Settings(private val context: Context) {
         context.dataStore.edit { it[targetKey] = code }
     }
 
+    private val fullImageKey = stringPreferencesKey("full_images")
+
+    val fullImageMode: Flow<FullImageMode> = context.dataStore.data.map { p ->
+        p[fullImageKey]?.let { runCatching { FullImageMode.valueOf(it) }.getOrNull() } ?: FullImageMode.WIFI
+    }
+
+    suspend fun setFullImageMode(mode: FullImageMode) {
+        context.dataStore.edit { it[fullImageKey] = mode.name }
+    }
+
     val favorites: Flow<Set<String>> = context.dataStore.data.map { it[favoritesKey] ?: emptySet() }
 
     suspend fun toggleFavorite(board: String) {

@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.os.LocaleListCompat
 import dev.chantree.R
+import dev.chantree.data.FullImageMode
 import dev.chantree.app
 import dev.chantree.data.ThemeMode
 import dev.chantree.data.targetLanguages
@@ -69,6 +70,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
             }
             LanguagePicker()
+            ImageQualityPicker()
             Spacer(Modifier.height(20.dp))
             Text(stringResource(R.string.translate_to), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -107,6 +109,31 @@ private fun LanguagePicker() {
         ) {
             RadioButton(selected = current == tag, onClick = select)
             Text(label)
+        }
+    }
+}
+
+/** Whether threads replace blurry thumbnails with original images. */
+@Composable
+private fun ImageQualityPicker() {
+    val settings = LocalContext.current.app.settings
+    val mode by settings.fullImageMode.collectAsState(initial = FullImageMode.WIFI)
+    val scope = rememberCoroutineScope()
+    Spacer(Modifier.height(20.dp))
+    Text(stringResource(R.string.full_images), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.full_images_info), style = MaterialTheme.typography.bodySmall)
+    listOf(
+        FullImageMode.WIFI to R.string.full_images_wifi,
+        FullImageMode.ALWAYS to R.string.full_images_always,
+        FullImageMode.NEVER to R.string.full_images_never,
+    ).forEach { (m, label) ->
+        val select = { scope.launch { settings.setFullImageMode(m) }; Unit }
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = select).padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = mode == m, onClick = select)
+            Text(stringResource(label))
         }
     }
 }

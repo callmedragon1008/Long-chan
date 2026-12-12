@@ -47,6 +47,13 @@ import dev.chantree.R
 import dev.chantree.data.Post
 import dev.chantree.ui.common.resolve
 import dev.chantree.data.thumbUrl
+import android.net.ConnectivityManager
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import dev.chantree.app
+import dev.chantree.data.FullImageMode
+import dev.chantree.data.mediaUrl
+import dev.chantree.data.shouldLoadFullImage
 import dev.chantree.text.Line
 import dev.chantree.text.Segment
 import dev.chantree.text.parseComment
@@ -241,6 +248,14 @@ private fun Thumbnail(board: String, post: Post, onMedia: (Long) -> Unit) {
         } else {
             AsyncImage(model = url, contentDescription = post.filename, contentScale = ContentScale.Crop,
                 modifier = Modifier.size(w.dp, h.dp))
+            // Original image drawn over the blurry thumbnail once it has loaded.
+            val ctx = LocalContext.current
+            val mode by ctx.app.settings.fullImageMode.collectAsState(initial = FullImageMode.NEVER)
+            val metered = remember { ctx.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true }
+            if (shouldLoadFullImage(mode, metered, post)) {
+                AsyncImage(model = mediaUrl(board, post), contentDescription = null, contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(w.dp, h.dp))
+            }
         }
         if (post.isVideo) {
             Text("▶", color = Color.White, modifier = Modifier.align(Alignment.Center)
