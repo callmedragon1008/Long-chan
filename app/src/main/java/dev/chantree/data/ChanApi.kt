@@ -80,12 +80,13 @@ class ChanApi(
     fun forget(board: String, no: Long) { lastModified.remove("$baseUrl$board/thread/$no.json") }
 
     companion object {
+        const val USER_AGENT = "LongChan/1.0 (Android)"
         val defaultClient: OkHttpClient by lazy {
             OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .addInterceptor { chain ->
-                    chain.proceed(chain.request().newBuilder().header("User-Agent", "LongChan/1.0 (Android)").build())
+                    chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
                 }
                 .build()
         }

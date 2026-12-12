@@ -1,23 +1,35 @@
 package dev.chantree.ui.media
 
+import android.Manifest
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,20 +38,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import coil3.compose.SubcomposeAsyncImage
 import dev.chantree.app
+import dev.chantree.data.ChanApi
 import dev.chantree.data.Post
 import dev.chantree.data.mediaUrl
 
@@ -50,6 +72,19 @@ fun MediaViewer(board: String, thread: Long, startPost: Long, onBack: () -> Unit
     val start = media.indexOfFirst { it.no == startPost }.coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { media.size }
 
+    var pendingDownload by remember { mutableStateOf<Post?>(null) }
+    fun download(post: Post) {
+        val url = mediaUrl(board, post) ?: return
+        enqueueDownload(ctx, url, downloadFileName(post))
+        Toast.makeText(ctx, "Đang tải xuống vào Downloads/Long-chan", Toast.LENGTH_SHORT).show()
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val p = pendingDownload
+        pendingDownload = null
+        if (granted && p != null) download(p)
+        else if (!granted) Toast.makeText(ctx, "Cần quyền lưu file để tải xuống", Toast.LENGTH_SHORT).show()
+    }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (media.isEmpty()) {
             Text("Không có ảnh", color = Color.White, modifier = Modifier.align(Alignment.Center))
@@ -59,15 +94,30 @@ fun MediaViewer(board: String, thread: Long, startPost: Long, onBack: () -> Unit
                 val url = mediaUrl(board, post) ?: return@HorizontalPager
                 if (post.isVideo) VideoPage(url, active = pager.currentPage == page) else ZoomableImage(url, post)
             }
-            Text(
-                "${pager.currentPage + 1}/${media.size} · ${media[pager.currentPage].filename ?: ""}${media[pager.currentPage].ext ?: ""}",
-                color = Color.White,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp)
-                    .background(Color(0x88000000)).padding(horizontal = 10.dp, vertical = 4.dp),
-            )
         }
-        IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding().padding(4.dp)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại", tint = Color.White)
+        // Compact top bar: back, position, download. Nothing at the bottom, so player controls stay clear.
+        Row(
+            Modifier.fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color(0xAA000000), Color.Transparent)))
+                .statusBarsPadding()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại", tint = Color.White) }
+            Text(
+                if (media.isEmpty()) "" else "${pager.currentPage + 1}/${media.size}",
+                color = Color.White,
+                modifier = Modifier.weight(1f),
+            )
+            if (media.isNotEmpty()) {
+                IconButton(onClick = {
+                    val post = media[pager.currentPage]
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                        pendingDownload = post
+                        permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    } else download(post)
+                }) { Icon(Icons.Default.Download, "Tải xuống", tint = Color.White) }
+            }
         }
     }
 }
@@ -85,17 +135,26 @@ private fun ZoomableImage(url: String, post: Post) {
             .fillMaxSize()
             .pointerInput(Unit) {
                 detectTapGestures(onDoubleTap = {
-                    if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2f
+                    if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
                 })
             }
             .pointerInput(Unit) {
-                // Only consume pan/zoom while zoomed or pinching, so the pager can still swipe at 1x.
-                detectTransformGestures { _, pan, zoom, _ ->
-                    val newScale = (scale * zoom).coerceIn(1f, 6f)
-                    if (newScale > 1f || zoom != 1f) {
-                        scale = newScale
-                        offset = if (scale == 1f) Offset.Zero else offset + pan
-                    }
+                // Consume only while pinching or zoomed in; at 1x a one-finger drag goes to the pager.
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        val fingers = event.changes.count { it.pressed }
+                        if (fingers >= 2 || scale > 1f) {
+                            scale = (scale * event.calculateZoom()).coerceIn(1f, 6f)
+                            val maxX = size.width * (scale - 1f) / 2f
+                            val maxY = size.height * (scale - 1f) / 2f
+                            val next = offset + event.calculatePan()
+                            offset = if (scale == 1f) Offset.Zero
+                            else Offset(next.x.coerceIn(-maxX, maxX), next.y.coerceIn(-maxY, maxY))
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             }
             .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
@@ -106,17 +165,47 @@ private fun ZoomableImage(url: String, post: Post) {
 @Composable
 private fun VideoPage(url: String, active: Boolean) {
     val ctx = LocalContext.current
+    var error by remember(url) { mutableStateOf<String?>(null) }
     val player = remember(url) {
-        ExoPlayer.Builder(ctx).build().apply {
-            setMediaItem(MediaItem.fromUri(url))
-            repeatMode = Player.REPEAT_MODE_ONE
-            prepare()
+        // Same OkHttp stack (and User-Agent) as the API and images.
+        val dataSource = OkHttpDataSource.Factory(ChanApi.defaultClient).setUserAgent(ChanApi.USER_AGENT)
+        ExoPlayer.Builder(ctx)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource))
+            .build().apply {
+                setMediaItem(MediaItem.fromUri(url))
+                repeatMode = Player.REPEAT_MODE_ONE
+                addListener(object : Player.Listener {
+                    override fun onPlayerError(e: PlaybackException) {
+                        error = "Không phát được video\n${e.errorCodeName}\n${e.cause?.message ?: e.message ?: ""}"
+                    }
+                })
+                prepare()
+            }
+    }
+    LaunchedEffect(player, active) { player.playWhenReady = active }
+
+    // Pause when the app goes to the background or the screen locks.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(player, lifecycle) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) player.pause() }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            player.release()
         }
     }
-    player.playWhenReady = active
-    DisposableEffect(player) { onDispose { player.release() } }
-    AndroidView(
-        factory = { PlayerView(it).apply { this.player = player; setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS) } },
-        modifier = Modifier.fillMaxSize(),
-    )
+
+    Box(Modifier.fillMaxSize()) {
+        AndroidView(
+            factory = { PlayerView(it).apply { setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS) } },
+            update = { it.player = player },
+            modifier = Modifier.fillMaxSize(),
+        )
+        error?.let {
+            Text(
+                it, color = Color.White, textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center).background(Color(0xCC000000)).padding(16.dp),
+            )
+        }
+    }
 }
