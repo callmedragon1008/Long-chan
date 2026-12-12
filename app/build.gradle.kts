@@ -1,7 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+}
+
+val keyProps = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { stream -> load(stream) }
 }
 
 android {
@@ -18,8 +24,21 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        if (keyProps.isNotEmpty()) create("longchan") {
+            storeFile = file(keyProps.getProperty("storeFile"))
+            storePassword = keyProps.getProperty("storePassword")
+            keyAlias = keyProps.getProperty("keyAlias")
+            keyPassword = keyProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfigs.findByName("longchan")?.let { signingConfig = it }
+        }
         release {
+            signingConfigs.findByName("longchan")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -51,6 +70,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)
+    implementation(libs.coil.gif)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)

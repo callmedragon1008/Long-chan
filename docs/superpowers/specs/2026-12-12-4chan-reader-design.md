@@ -122,3 +122,12 @@ Architecture inside the app (ViewModels, repository, caching), libraries
 (e.g. Retrofit/Ktor/OkHttp, kotlinx.serialization, Coil for images, Media3),
 HTML-to-AnnotatedString parsing approach, exact colors and typography
 (within "Reddit-like"), min SDK (suggest 26), and how the APK is signed.
+
+## Addendum (2026-12-12): translation — decided by the user
+
+- Posts show the **original text by default**, with a **"Dịch" button below
+  each post**; tapping shows the translation, tapping again shows the original.
+- Builder's calls: on-device Google ML Kit Translation (free, no key, offline
+  after a ~30 MB language model download), source language auto-detected with
+  ML Kit Language ID; target language chosen in Settings, default Vietnamese.
+  Translation keeps greentext lines and skips quote links/URLs.
