@@ -55,8 +55,8 @@
     <string name="unknown_error">unknown error</string>
     <string name="spoiler_image">Spoiler image</string>
     <string name="full_images">Full-quality images in threads</string>
-    <string name="full_images_info">Threads show 4chan\'s small thumbnails first; originals look sharp but use much more data.</string>
+    <string name="full_images_info">Threads show 4chan\'s small thumbnails first; originals look sharp but use much more data. Android\'s Data Saver also turns them off.</string>
     <string name="full_images_always">Always</string>
     <string name="full_images_wifi">Wi-Fi only</string>
-    <string name="full_images_never">Never (thumbnails only)</string>
+    <string name="full_images_never">Data saver (thumbnails only)</string>
 </resources>

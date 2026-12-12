@@ -20,8 +20,8 @@ android {
         applicationId = "dev.chantree"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         // ML Kit ships native code per CPU type; arm64 covers modern phones and keeps the APK small.
         ndk { abiFilters += "arm64-v8a" }
     }

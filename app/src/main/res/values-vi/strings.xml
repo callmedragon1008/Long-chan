@@ -52,8 +52,8 @@
     <string name="unknown_error">lỗi không rõ</string>
     <string name="spoiler_image">Ảnh spoiler</string>
     <string name="full_images">Ảnh chất lượng cao trong thread</string>
-    <string name="full_images_info">Thread hiện ảnh thu nhỏ của 4chan trước; ảnh gốc nét hơn nhưng tốn dung lượng mạng hơn nhiều.</string>
+    <string name="full_images_info">Thread hiện ảnh thu nhỏ của 4chan trước; ảnh gốc nét hơn nhưng tốn dung lượng mạng hơn nhiều. Bật Trình tiết kiệm dữ liệu của Android cũng sẽ tắt ảnh gốc.</string>
     <string name="full_images_always">Luôn</string>
     <string name="full_images_wifi">Chỉ khi dùng Wi-Fi</string>
-    <string name="full_images_never">Không (chỉ ảnh thu nhỏ)</string>
+    <string name="full_images_never">Tiết kiệm dữ liệu (chỉ ảnh thu nhỏ)</string>
 </resources>

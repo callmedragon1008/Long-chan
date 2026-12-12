@@ -251,8 +251,10 @@ private fun Thumbnail(board: String, post: Post, onMedia: (Long) -> Unit) {
             // Original image drawn over the blurry thumbnail once it has loaded.
             val ctx = LocalContext.current
             val mode by ctx.app.settings.fullImageMode.collectAsState(initial = FullImageMode.NEVER)
-            val metered = remember { ctx.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true }
-            if (shouldLoadFullImage(mode, metered, post)) {
+            val cm = remember { ctx.getSystemService(ConnectivityManager::class.java) }
+            val metered = cm?.isActiveNetworkMetered ?: true
+            val dataSaver = cm?.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
+            if (shouldLoadFullImage(mode, metered, post, dataSaver)) {
                 AsyncImage(model = mediaUrl(board, post), contentDescription = null, contentScale = ContentScale.Crop,
                     modifier = Modifier.size(w.dp, h.dp))
             }

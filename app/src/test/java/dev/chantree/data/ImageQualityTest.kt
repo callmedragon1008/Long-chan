@@ -24,6 +24,11 @@ class ImageQualityTest {
         assertEquals(true, shouldLoadFullImage(FullImageMode.ALWAYS, metered = false, post(".webp")))
     }
 
+    @Test fun androidDataSaverBlocksFullImages() {
+        assertEquals(false, shouldLoadFullImage(FullImageMode.ALWAYS, metered = false, post(".jpg"), systemDataSaver = true))
+        assertEquals(false, shouldLoadFullImage(FullImageMode.WIFI, metered = false, post(".jpg"), systemDataSaver = true))
+    }
+
     @Test fun skipsSpoilersAndHugeFiles() {
         assertEquals(false, shouldLoadFullImage(FullImageMode.ALWAYS, metered = false, post(".jpg", spoiler = 1)))
         assertEquals(false, shouldLoadFullImage(FullImageMode.ALWAYS, metered = false, post(".png", fsize = 6_000_000)))

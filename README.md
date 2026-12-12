@@ -16,6 +16,7 @@
 - Giao diện **tiếng Việt và tiếng Anh**: tự theo ngôn ngữ điện thoại, hoặc chọn trong Cài đặt.
 - Danh sách board, ghim board yêu thích ⭐; catalog dạng thẻ, sắp xếp theo bump / số trả lời / mới tạo.
 - **Dịch** từng bài ngay trên máy bằng Google ML Kit (mặc định theo ngôn ngữ của máy, đổi được trong Cài đặt). Bản gốc hiển thị mặc định, nút "Dịch" nằm dưới mỗi bài.
+- Ảnh trong thread tự tải **bản gốc nét** khi dùng Wi-Fi; có chế độ **tiết kiệm dữ liệu** chỉ hiện ảnh thu nhỏ.
 - Xem ảnh (chụm/chạm đúp để phóng to, vuốt qua lại), phát webm/mp4, **tải xuống** vào `Downloads/Long-chan`.
 - Greentext, spoiler (chạm để hiện), link bấm được.
 
