@@ -85,7 +85,7 @@ class ChanApi(
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .addInterceptor { chain ->
-                    chain.proceed(chain.request().newBuilder().header("User-Agent", "ChanTree/1.0 (Android)").build())
+                    chain.proceed(chain.request().newBuilder().header("User-Agent", "LongChan/1.0 (Android)").build())
                 }
                 .build()
         }

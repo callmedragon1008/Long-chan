@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Package / applicationId: `dev.chantree`. App label: `Chan Tree`.
+- Package / applicationId: `dev.chantree`. App label: `Long-chan` (renamed by user).
 - minSdk 26, target/compile SDK = latest stable platform installed in Task 1.
 - Read-only: no posting, captcha, login, thread watching, archives (spec non-goals).
 - API base `https://a.4cdn.org/`, media base `https://i.4cdn.org/{board}/{tim}{ext}`, thumbs `{tim}s.jpg`.
