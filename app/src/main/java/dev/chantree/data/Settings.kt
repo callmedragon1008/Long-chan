@@ -24,6 +24,15 @@ class Settings(private val context: Context) {
         context.dataStore.edit { it[themeKey] = mode.name }
     }
 
+    private val targetKey = stringPreferencesKey("translate_target")
+
+    /** ML Kit language code to translate posts into; Vietnamese by default. */
+    val targetLanguage: Flow<String> = context.dataStore.data.map { it[targetKey] ?: "vi" }
+
+    suspend fun setTargetLanguage(code: String) {
+        context.dataStore.edit { it[targetKey] = code }
+    }
+
     val favorites: Flow<Set<String>> = context.dataStore.data.map { it[favoritesKey] ?: emptySet() }
 
     suspend fun toggleFavorite(board: String) {

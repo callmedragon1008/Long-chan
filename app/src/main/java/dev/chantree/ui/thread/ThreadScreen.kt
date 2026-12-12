@@ -44,14 +44,21 @@ import dev.chantree.ui.common.ErrorBox
 import dev.chantree.ui.common.LoadingBox
 import dev.chantree.ui.theme.LocalChanColors
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia: (Long) -> Unit) {
     val ctx = LocalContext.current
     val vm: ThreadViewModel = viewModel(key = "thread-$board-$threadNo", factory = viewModelFactory {
-        initializer { ThreadViewModel(ctx.app.api, board, threadNo, ctx.app.threadCache) }
+        initializer {
+            ThreadViewModel(ctx.app.api, board, threadNo, ctx.app.threadCache, ctx.app.translator) {
+                ctx.app.settings.targetLanguage.first()
+            }
+        }
     })
+    val translations by vm.translations.collectAsStateWithLifecycle()
+    val shownTranslated by vm.shownTranslated.collectAsStateWithLifecycle()
     val data by vm.data.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
     val notice by vm.notice.collectAsStateWithLifecycle()
@@ -119,6 +126,8 @@ fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia:
                                     quotes = emptyList(), alsoUnder = emptyList(), collapsed = false, hiddenReplies = 0,
                                     highlighted = highlighted == OP_KEY, exists = exists,
                                     onToggle = {}, onJump = vm::jumpTo, onMedia = onOpenMedia,
+                                    translation = translations[op.no], showTranslated = op.no in shownTranslated,
+                                    onTranslate = { vm.toggleTranslation(op) },
                                 )
                                 HorizontalDivider(thickness = 6.dp, color = MaterialTheme.colorScheme.background)
                             }
@@ -131,6 +140,9 @@ fun ThreadScreen(board: String, threadNo: Long, onBack: () -> Unit, onOpenMedia:
                                     quotes = row.quotes, alsoUnder = row.alsoUnder, collapsed = row.collapsed,
                                     hiddenReplies = row.hiddenReplies, highlighted = highlighted == row.key, exists = exists,
                                     onToggle = { vm.toggle(row) }, onJump = vm::jumpTo, onMedia = onOpenMedia,
+                                    translation = translations[row.post.no],
+                                    showTranslated = row.post.no in shownTranslated,
+                                    onTranslate = { vm.toggleTranslation(row.post) },
                                 )
                             }
                         }

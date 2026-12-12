@@ -71,6 +71,9 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)
     implementation(libs.coil.gif)
+    implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.langid)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)

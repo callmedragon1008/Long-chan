@@ -5,6 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dev.chantree.data.ApiResult
 import dev.chantree.data.ChanApi
 import dev.chantree.data.Post
+import dev.chantree.data.PostTranslator
+import dev.chantree.text.Line
+import dev.chantree.text.parseComment
+import dev.chantree.text.translatableLines
 import dev.chantree.tree.ReplyGraph
 import dev.chantree.tree.Row
 import dev.chantree.tree.expandPathTo
@@ -19,6 +23,12 @@ import kotlinx.coroutines.launch
 
 enum class ViewMode { TREE, FLAT }
 
+sealed interface TrState {
+    data object Loading : TrState
+    data class Done(val lines: List<Line>, val target: String) : TrState
+    data class Failed(val message: String) : TrState
+}
+
 data class ThreadData(val posts: List<Post>, val graph: ReplyGraph)
 
 const val OP_KEY = "OP"
@@ -28,6 +38,8 @@ class ThreadViewModel(
     private val board: String,
     private val threadNo: Long,
     private val cache: MutableMap<Pair<String, Long>, List<Post>>,
+    private val translator: PostTranslator,
+    private val targetLang: suspend () -> String,
 ) : ViewModel() {
     private val _data = MutableStateFlow<ThreadData?>(null)
     val data = _data.asStateFlow()
@@ -97,6 +109,31 @@ class ThreadViewModel(
     }
 
     fun jumpHandled() { _jumpTarget.value = null }
+
+    private val _translations = MutableStateFlow<Map<Long, TrState>>(emptyMap())
+    val translations = _translations.asStateFlow()
+    private val _shownTranslated = MutableStateFlow<Set<Long>>(emptySet())
+    val shownTranslated = _shownTranslated.asStateFlow()
+
+    /** "Dịch" / "Xem bản gốc" for one post. */
+    fun toggleTranslation(post: Post) {
+        val no = post.no
+        if (no in _shownTranslated.value) { _shownTranslated.value -= no; return }
+        viewModelScope.launch {
+            val target = targetLang()
+            val cur = _translations.value[no]
+            if (cur == TrState.Loading) return@launch
+            if (cur is TrState.Done && cur.target == target) { _shownTranslated.value += no; return@launch }
+            _translations.value += (no to TrState.Loading)
+            _translations.value += (no to try {
+                val lines = translator.translate(translatableLines(parseComment(post.com)), target)
+                _shownTranslated.value += no
+                TrState.Done(lines, target)
+            } catch (e: Exception) {
+                TrState.Failed(e.message ?: "lỗi không rõ")
+            })
+        }
+    }
 
     fun toggleMode() {
         mode.value = if (mode.value == ViewMode.TREE) ViewMode.FLAT else ViewMode.TREE

@@ -26,6 +26,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.chantree.app
 import dev.chantree.data.ThemeMode
+import dev.chantree.data.targetLanguages
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,6 +38,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(onBack: () -> Unit) {
     val settings = LocalContext.current.app.settings
     val mode by settings.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+    val target by settings.targetLanguage.collectAsState(initial = "vi")
     val scope = rememberCoroutineScope()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -44,7 +50,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).padding(16.dp)) {
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
             Text("Giao diện", style = MaterialTheme.typography.titleMedium)
             listOf(ThemeMode.SYSTEM to "Theo hệ thống", ThemeMode.LIGHT to "Sáng", ThemeMode.DARK to "Tối").forEach { (m, label) ->
                 Row(
@@ -52,6 +58,21 @@ fun SettingsScreen(onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RadioButton(selected = mode == m, onClick = { scope.launch { settings.setThemeMode(m) } })
+                    Text(label)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Text("Dịch sang", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Dịch ngay trên máy (Google ML Kit). Lần đầu dịch từ mỗi ngôn ngữ sẽ tải gói khoảng 30 MB.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            targetLanguages.forEach { (code, label) ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { scope.launch { settings.setTargetLanguage(code) } }.padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = target == code, onClick = { scope.launch { settings.setTargetLanguage(code) } })
                     Text(label)
                 }
             }

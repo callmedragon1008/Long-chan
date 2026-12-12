@@ -43,8 +43,10 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.chantree.data.Post
 import dev.chantree.data.thumbUrl
+import dev.chantree.text.Line
 import dev.chantree.text.Segment
 import dev.chantree.text.parseComment
+import dev.chantree.text.translatableLines
 import dev.chantree.ui.common.htmlToPlain
 import dev.chantree.ui.common.relativeTime
 import dev.chantree.ui.theme.ChanColors
@@ -93,6 +95,9 @@ fun PostItem(
     onToggle: () -> Unit,
     onJump: (Long) -> Unit,
     onMedia: (Long) -> Unit,
+    translation: TrState? = null,
+    showTranslated: Boolean = false,
+    onTranslate: () -> Unit = {},
 ) {
     val chan = LocalChanColors.current
     val bg = if (highlighted) chan.highlight else Color.Transparent
@@ -125,9 +130,45 @@ fun PostItem(
                     modifier = Modifier.padding(top = 4.dp))
             }
             Thumbnail(board, post, onMedia)
-            Body(post, opNo, isOp, chan, onJump)
+            val done = translation as? TrState.Done
+            if (showTranslated && done != null) TranslatedBody(done.lines, chan) else Body(post, opNo, isOp, chan, onJump)
+            TranslateButton(post, translation, showTranslated, chan, onTranslate)
         }
     }
+}
+
+@Composable
+private fun TranslatedBody(lines: List<Line>, chan: ChanColors) {
+    val text = buildAnnotatedString {
+        lines.forEachIndexed { i, l ->
+            if (i > 0) append('\n')
+            withStyle(SpanStyle(color = if (l.greentext) chan.greentext else Color.Unspecified)) { append(l.text) }
+        }
+    }
+    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+}
+
+@Composable
+private fun TranslateButton(post: Post, tr: TrState?, shown: Boolean, chan: ChanColors, onClick: () -> Unit) {
+    val translatable = remember(post.com) { translatableLines(parseComment(post.com)).any { it.translate } }
+    if (!translatable) return
+    val (label, enabled) = when {
+        tr == TrState.Loading -> "Đang dịch… (lần đầu cần tải gói ngôn ngữ)" to false
+        tr is TrState.Failed -> "Không dịch được: ${tr.message} · Thử lại" to true
+        shown && tr is TrState.Done -> "Xem bản gốc" to true
+        else -> "Dịch" to true
+    }
+    Text(
+        label,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = if (tr is TrState.Failed) MaterialTheme.colorScheme.error else chan.secondaryText,
+        modifier = Modifier
+            .padding(top = 4.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 4.dp, horizontal = 2.dp),
+    )
 }
 
 @Composable
